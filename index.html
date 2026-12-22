@@ -5,30 +5,36 @@
 <title>Windows Dash</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body { background: #0d1b3e; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; margin: 0; }
-  canvas { display: block; width: 100vw; height: 100vh; max-width: calc(100vh * 16 / 9); max-height: calc(100vw * 9 / 16); aspect-ratio: 16 / 9; background: #0066ff; box-shadow: 0 0 40px rgba(0,0,0,0.7); border: 3px solid #1b1b1b; }
-  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  html, body { width: 100vw; height: 100vh; background: #0d1b3e; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: #0066ff;
+    border: none;
+  }
+  .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
   .overlay.active { pointer-events: auto; }
   .hidden { display: none !important; }
-  .gd-title { font-size: 72px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #ffe600; text-shadow: 0 6px 0 #b85d00, 0 10px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 4px 4px 0 #000; margin-bottom: 40px; }
+  .gd-title { font-size: clamp(32px, 6vw, 72px); font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #ffe600; text-shadow: 0 6px 0 #b85d00, 0 10px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 4px 4px 0 #000; margin-bottom: 32px; text-align: center; }
   .gd-title span { color: #66ff33; text-shadow: 0 6px 0 #1f7a00, 0 10px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 4px 4px 0 #000; }
-  .gd-play-btn { width: 140px; height: 140px; border-radius: 26px; border: 6px solid #000; background: linear-gradient(180deg, #99ff33 0%, #33cc00 55%, #1f8f00 100%); box-shadow: inset 0 6px 0 rgba(255,255,255,0.6), 0 10px 0 #000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .gd-play-btn { width: min(140px, 20vw); height: min(140px, 20vw); border-radius: 26px; border: 6px solid #000; background: linear-gradient(180deg, #99ff33 0%, #33cc00 55%, #1f8f00 100%); box-shadow: inset 0 6px 0 rgba(255,255,255,0.6), 0 10px 0 #000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .play-triangle { width: 0; height: 0; border-top: 32px solid transparent; border-bottom: 32px solid transparent; border-left: 52px solid #ffe600; margin-left: 12px; filter: drop-shadow(0 4px 0 #000); }
   .level-carousel { display: flex; align-items: center; gap: 28px; }
   .arrow-btn { width: 64px; height: 64px; border-radius: 14px; border: 4px solid #000; background: linear-gradient(180deg, #4db8ff, #0073e6); color: #fff; font-size: 32px; font-weight: 900; cursor: pointer; box-shadow: inset 0 4px 0 rgba(255,255,255,0.5), 0 6px 0 #000; }
-  .level-card { width: 560px; padding: 36px 28px; border-radius: 22px; border: 5px solid #000; background: linear-gradient(180deg, rgba(20,20,40,0.88), rgba(0,0,0,0.92)); box-shadow: inset 0 4px 0 rgba(255,255,255,0.25), 0 12px 0 rgba(0,0,0,0.65); text-align: center; cursor: pointer; }
-  .level-name { font-size: 46px; font-weight: 900; color: #fff; text-shadow: 0 5px 0 #000; margin-bottom: 10px; }
+  .level-card { width: min(560px, 75vw); padding: 36px 28px; border-radius: 22px; border: 5px solid #000; background: linear-gradient(180deg, rgba(20,20,40,0.88), rgba(0,0,0,0.92)); box-shadow: inset 0 4px 0 rgba(255,255,255,0.25), 0 12px 0 rgba(0,0,0,0.65); text-align: center; cursor: pointer; }
+  .level-name { font-size: clamp(28px, 4vw, 46px); font-weight: 900; color: #fff; text-shadow: 0 5px 0 #000; margin-bottom: 10px; }
   .level-diff { display: inline-block; padding: 6px 18px; border-radius: 10px; border: 3px solid #000; font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #000; margin-bottom: 18px; }
   .level-hint { color: #ffe600; font-size: 20px; font-weight: 800; text-shadow: 0 2px 0 #000; }
   .back-btn, .menu-btn { margin-top: 26px; padding: 12px 28px; font-size: 20px; font-weight: 900; color: #fff; border: 4px solid #000; border-radius: 12px; background: linear-gradient(180deg, #ff704d, #cc2900); box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 5px 0 #000; cursor: pointer; }
   .menu-btn.green { background: linear-gradient(180deg, #80ff33, #29a300); }
   .panel { padding: 36px 50px; border-radius: 22px; border: 5px solid #000; background: rgba(15, 25, 50, 0.92); text-align: center; box-shadow: 0 12px 0 rgba(0,0,0,0.6); }
   .panel h2 { font-size: 48px; color: #ffe600; text-shadow: 0 4px 0 #000; margin-bottom: 16px; }
-  .hud-top { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 520px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+  .hud-top { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: min(520px, 70vw); display: flex; align-items: center; gap: 12px; pointer-events: none; }
   .progress-track { flex: 1; height: 18px; border-radius: 9px; border: 3px solid #000; background: rgba(0,0,0,0.65); overflow: hidden; }
   .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #66ff33, #ccff33); }
   .progress-pct { color: #fff; font-weight: 900; font-size: 18px; text-shadow: 0 2px 0 #000; width: 48px; }
-  .pause-icon { position: absolute; top: 12px; right: 16px; padding: 6px 14px; font-weight: 900; font-size: 18px; color: #fff; background: rgba(0,0,0,0.55); border: 3px solid #000; border-radius: 8px; cursor: pointer; }
+  .pause-icon { position: fixed; top: 12px; right: 16px; padding: 6px 14px; font-weight: 900; font-size: 18px; color: #fff; background: rgba(0,0,0,0.55); border: 3px solid #000; border-radius: 8px; cursor: pointer; }
 </style>
 </head>
 <body>
